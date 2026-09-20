@@ -1,0 +1,96 @@
+% =========================================================================
+% FIGURE 4: ARCHITECTURAL DATA FLOW DIAGRAM (interpEval.m)
+% Save as: figures/fig4_flowchart.tex
+% Include following packages:
+%	\usepackage{tikz}
+%	\usetikzlibrary{shapes.geometric, positioning, calc, fit, backgrounds, arrows.meta}
+%	\usepackage{graphicx} % Required for \resizebox
+%	\usepackage{amsmath, amsfonts} % Required for mathematical notation (\mathbf, \boldsymbol)
+% =========================================================================
+
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=1.8cm and 2.2cm,
+    % Node Styles
+    master/.style={rectangle, draw=blue!80!black, fill=blue!10, thick, text width=3.8cm, align=center, minimum height=1.2cm, font=\bfseries\small},
+    func/.style={rectangle, draw=gray!80, fill=white, rounded corners=3pt, thick, text width=3.4cm, align=center, minimum height=1.1cm, font=\small},
+    subfunc/.style={rectangle, draw=gray!60, fill=gray!5, rounded corners=3pt, dashed, thick, text width=3.2cm, align=center, minimum height=1cm, font=\small},
+    io/.style={ellipse, draw=green!60!black, fill=green!5, thick, text width=1.8cm, align=center, minimum height=0.8cm, font=\small},
+    % Arrow Styles
+    arrow/.style={-Latex, thick, draw=blue!80!black},
+    lbl/.style={font=\scriptsize, inner sep=2pt}
+]
+
+% --- NODES POSITIONING ---
+\node [master] (driver) {\texttt{interpEval.m}\\(Master Driver)};
+
+% Top-Left Input Cloud & Top-Right Output Cloud
+\node [io, above left=1.2cm and 1.2cm of driver] (output) {OUTPUT\\ (report)};
+\node [io, above right=1.2cm and 1.2cm of driver] (in_data) {INPUT\\$(\mathbf{X}, Q)$};
+
+% Right Functional Block & Sub-module
+\node [func, right=2.0cm of driver] (process) {\textbf{\texttt{processData}}\\Data Check \& Correlation Matrix (R bridge)};
+\node [subfunc, below=2.0cm of process] (efa_engines) {\textbf{EFA Engines}\\
+\texttt{factoran}\\
+\texttt{paf}};
+
+% Bottom Row Functional Blocks
+\node [func, below=2.0cm of driver] (manyrot) {\textbf{\texttt{manyrot}}\\Organizes Output Rotations};
+\node [func, left=0.5cm of manyrot] (interp) {\textbf{\texttt{interp}}\\Interpretability Evaluation};
+\node [func, below=2.0cm of manyrot] (rotate) {\textbf{\texttt{rotate}}\\Handles Multiple Rotations};
+
+% Sub-module below rotate
+\node [subfunc, right=2.5cm of rotate] (rot_engines) {\textbf{Rotation Engines}\\
+\texttt{rotatefactors}\\
+\texttt{oblimin}\\
+\texttt{srot} (R bridge)};
+
+% --- LOOP GROUPING (rotate + rotation engines called 10x) ---
+\begin{pgfonlayer}{background}
+\node [draw=purple!70!black, dashed, thick, rounded corners=6pt,
+       fill=purple!4, inner sep=0.45cm,
+       fit=(rotate)(rot_engines)] (loopbox) {};
+\end{pgfonlayer}
+
+\node [font=\scriptsize\bfseries, purple!70!black,
+       above=1pt of loopbox.north, xshift=2.5cm] (looplabel)
+       {Loop $\times\,10$ rotation methods};
+
+\draw[-Latex, thick, purple!70!black]
+    (loopbox.east) to[out=20, in=-20, looseness=6]
+    node[right, font=\scriptsize\bfseries, purple!70!black] {$\times 10$}
+    (loopbox.east);
+
+% --- ARROWS & DATA FLOW ---
+% (0) Initial Input & Output
+\draw [arrow, draw=orange!80!black] (in_data) -- node[lbl, above left] {} (driver.north east);
+\draw [arrow, draw=violet!70!black] (driver.north west) -- node[lbl, above right] {} (output);
+
+% (1) & (4) processData interaction with driver
+\draw [arrow, draw=orange!80!black] ($(driver.east)+(0, 0.25)$) -- node[lbl, above] {(1) $\mathbf{X},Q$} ($(process.west)+(0, 0.25)$);
+\draw [arrow, draw=violet!70!black] ($(process.west)-(0, 0.25)$) -- node[lbl, below] {(4) $\boldsymbol{\Lambda}_0$} ($(driver.east)-(0, 0.25)$);
+
+% (2) & (3) processData interaction with EFA Engines
+\draw [arrow, draw=orange!80!black] ($(process.south)+(0.25, 0)$) -- node[lbl, right] {(2) $\mathbf{R}, Q$} ($(efa_engines.north)+(0.25, 0)$);
+\draw [arrow, draw=violet!70!black] ($(efa_engines.north)-(0.25, 0)$) -- node[lbl, left] {(3) $\boldsymbol{\Lambda}_0$} ($(process.south)-(0.25, 0)$);
+
+% (5) & (10) manyrot
+\draw [arrow, draw=orange!80!black] ($(driver.south)+(0.25, 0)$) -- node[lbl, right] {(5) $\boldsymbol{\Lambda}_0$} ($(manyrot.north)+(0.25, 0)$);
+\draw [arrow, draw=violet!70!black] ($(manyrot.north)-(0.25, 0)$) -- node[lbl, left] {(10) $\{\boldsymbol{\Lambda},\boldsymbol{\Phi}\}_{\text{methods}}$} ($(driver.south)-(0.25, 0)$);
+
+% (6) & (9) rotate inside loop
+\draw [arrow, draw=orange!80!black] ($(manyrot.south)+(0.25, 0)$) -- node[lbl, right] {(6) $\boldsymbol{\Lambda}_0, \text{method}$} ($(rotate.north)+(0.25, 0)$);
+\draw [arrow, draw=violet!70!black] ($(rotate.north)-(0.25, 0)$) -- node[lbl, left] {(9) $\boldsymbol{\Lambda}_{\text{method}},\boldsymbol{\Phi}_{\text{method}}$} ($(manyrot.south)-(0.25, 0)$);
+
+% (7) & (8) Rotation Engines
+\draw [arrow, draw=orange!80!black] ($(rotate.east)+(0, 0.25)$) -- node[lbl, above] {(7) $\boldsymbol{\Lambda}_0$, method} ($(rot_engines.west)+(0, 0.25)$);
+\draw [arrow, draw=violet!70!black] ($(rot_engines.west)-(0, 0.25)$) -- node[lbl, below] {(8) $\mathbf{T}_{\text{method}}$} ($(rotate.east)-(0, 0.25)$);
+
+% (11) & (12) interp
+\draw [arrow, draw=orange!80!black] ($(driver.west)-(0, 0.25)$) -| node[lbl, near start, below] {(11) $\{\boldsymbol{\Lambda},\boldsymbol{\Phi}\}_{\text{methods}}$} ($(interp.north)-(0.75, 0)$);
+\draw [arrow, draw=violet!70!black] ($(interp.north)-(1.25, 0)$) |- node[lbl, near end, above, xshift = -0.5cm, yshift = 0.05cm] {(12) $\{I,\overline{\operatorname{GS}}_w,\operatorname{ECV}\}_{\text{methods}}$} ($(driver.west)+(0, 0.25)$);
+
+\end{tikzpicture}%
+}
+\caption{System architecture and data flow diagram of the \texttt{interpEval.m} evaluation framework. The master driver orchestrates data pre-processing, matrix estimation via R-bridge, unrotated factor extraction, iterative multi-method rotation execution, and comprehensive interpretability metric computation.}
+\label{fig4}
