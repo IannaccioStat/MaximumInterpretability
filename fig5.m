@@ -140,7 +140,7 @@ ylabel(ax1, 'Eigenvalue Magnitude (\lambda)', 'FontSize', 10, 'FontWeight', 'bol
 xlim(ax1, [0.5, min(J, Q_max + 0.5)]);
 ylim(ax1, y_lim1);
 set(ax1, 'FontName', 'Helvetica', 'FontSize', 9, 'LineWidth', 1.0);
-legend(ax1, 'Location', 'northeast', 'Frame', 'on');
+legend(ax1, 'Location', 'northeast', 'Box', 'on');
 
 % -------------------------------------------------------------------------
 % PANEL B: MULTI-METRIC INTERPRETABILITY PROFILE
@@ -173,7 +173,7 @@ ylabel(ax2, 'Metric Score', 'FontSize', 10, 'FontWeight', 'bold');
 xlim(ax2, [0.5, Q_max + 0.5]);
 ylim(ax2, [0, 1.05]);
 set(ax2, 'FontName', 'Helvetica', 'FontSize', 9, 'LineWidth', 1.0);
-legend(ax2, 'Location', 'southeast', 'Frame', 'on');
+legend(ax2, 'Location', 'northeast', 'Box', 'on');
 
 % Fine-Tune Layout Spacing
 sgtitle(hFig, 'Figure 5: Factor Retention and Interpretability Analysis', ...
