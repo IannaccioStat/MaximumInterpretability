@@ -1,7 +1,5 @@
-function thurstone(Lambda, varargin)
-    % THURSTONE Evaluates Thurstone's Simple Structure criteria (1947) 
-    % with structured query headers, explicit mathematical descriptions, 
-    % and check-level failure tracking.
+function rowcompliance(Lambda, varargin)
+
     
     [J, Q] = size(Lambda);
     
