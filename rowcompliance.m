@@ -1,5 +1,20 @@
-function rowcompliance(Lambda, varargin)
-
+function [compliance_score, fail_percentage, fails_per_query] = rowcompliance(Lambda, varargin)
+    % ROWCOMPLIANCE Evaluates structural simplicity criteria across candidate 
+    % factor loading matrices with equivalent interpretability scores.
+    %
+    % Usage:
+    %   rowcompliance(Lambda)
+    %   [score, fail_pct, fails] = rowcompliance(Lambda, 'eps_zero', 0.10, 'eps_salient', 0.40)
+    %
+    % Inputs:
+    %   Lambda      - J x Q factor loading matrix (J variables, Q factors)
+    %   eps_zero    - Threshold for negligible loadings (default: 0.10)
+    %   eps_salient - Threshold for salient loadings (default: 0.40)
+    %
+    % Outputs:
+    %   compliance_score - Overall compliance score in [0, 1] (1 = perfect compliance)
+    %   fail_percentage  - Percentage of evaluated checks that failed
+    %   fails_per_query  - 5x1 vector containing failure counts for each simplicity query
     
     [J, Q] = size(Lambda);
     
@@ -7,7 +22,7 @@ function rowcompliance(Lambda, varargin)
     default_eps_zero = 0.10;
     default_eps_salient = 0.40;
     
-    %% 2. Parse Options (Only essential thresholds configurable)
+    %% 2. Parse Options
     p = inputParser;
     addRequired(p, 'Lambda', @isnumeric);
     addParameter(p, 'eps_zero', default_eps_zero, @isnumeric);
@@ -16,8 +31,7 @@ function rowcompliance(Lambda, varargin)
     parse(p, Lambda, varargin{:});
     opts = p.Results;
     
-    %% 3. Fixed Thurstone Rules & Base Setup
-    % Fixed thresholds derived directly from dimensions
+    %% 3. Simplicity Rules & Base Setup
     target_shared = ceil(0.5 * Q);            % Query 4: Majority of required Q negligible loadings
     prop_salient_cross = 1 / (Q + 1);         % Query 5: Inverse factor scaling
     prop_diff = 0.50;                         % Query 3: Absolute majority threshold (50%)
@@ -34,7 +48,7 @@ function rowcompliance(Lambda, varargin)
     fails_per_query  = zeros(5, 1);
     
     fprintf('========================================================================\n');
-    fprintf('        THURSTONE SIMPLE STRUCTURE EVALUATION REPORT (J = %d, Q = %d)\n', J, Q);
+    fprintf('           ROTATION SIMPLICITY COMPLIANCE REPORT (J = %d, Q = %d)\n', J, Q);
     fprintf('========================================================================\n\n');
     
     %% =========================================================================
@@ -200,6 +214,7 @@ function rowcompliance(Lambda, varargin)
     total_checks = sum(checks_per_query);
     total_fails  = sum(fails_per_query);
     fail_percentage = (total_fails / total_checks) * 100;
+    compliance_score = 1 - (total_fails / total_checks);
     
     fprintf('========================================================================\n');
     fprintf('                       EXPLICIT CHECK BREAKDOWN                         \n');
@@ -213,5 +228,6 @@ function rowcompliance(Lambda, varargin)
     fprintf(' TOTAL CHECKS EVALUATED          : %d\n', total_checks);
     fprintf(' TOTAL CHECKS FAILED             : %d\n', total_fails);
     fprintf(' OVERALL FAILURE PERCENTAGE      : %.2f%%\n', fail_percentage);
+    fprintf(' COMPLIANCE SCORE                : %.4f\n', compliance_score);
     fprintf('========================================================================\n');
 end
