@@ -1,5 +1,5 @@
 %% ========================================================================
-%  FIGURE 5: FACTOR RETENTION & INTERPRETABILITY DIAGNOSTICS (fig5.m)
+%  FIGURE 6: FACTOR RETENTION & INTERPRETABILITY DIAGNOSTICS (fig6.m)
 %  ========================================================================
 %  Description:
 %    Executes a dual-criterion dimensionality evaluation to determine the 
@@ -14,7 +14,7 @@
 %    - X : Raw observation matrix (N x J) or Correlation Matrix (J x J)
 %
 %  Outputs:
-%    - (Figure 5)
+%    - (Figure 6)
 %    - ProfileTable : Summary table of interpretability metrics across q
 %  ========================================================================
 
@@ -176,8 +176,8 @@ set(ax2, 'FontName', 'Helvetica', 'FontSize', 9, 'LineWidth', 1.0);
 legend(ax2, 'Location', 'northeast', 'Box', 'on');
 
 % Fine-Tune Layout Spacing
-sgtitle(hFig, 'Figure 5: Factor Retention and Interpretability Analysis', ...
+sgtitle(hFig, 'Figure 6: Factor Retention and Interpretability Analysis', ...
     'FontName', 'Helvetica', 'FontSize', 13, 'FontWeight', 'bold');
 
 % Optional Vector Export Execution
-% exportgraphics(hFig, 'Figure5_FactorRetention.pdf', 'ContentType', 'vector');
+% exportgraphics(hFig, 'Figure6_FactorRetention.pdf', 'ContentType', 'vector');
