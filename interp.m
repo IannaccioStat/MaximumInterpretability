@@ -28,6 +28,10 @@ function report = interp(Lambda, Phi, opts)
 %
 % Outputs:
 %   report - (Struct) Contains full metrics, factor details, and diagnostics.
+%
+% NOTE: Lambda and Phi must be the output of EFA on the correlation scale.
+%
+
 
     %% 1. Input Parsing and Default Setup
     narginchk(1, 3);
