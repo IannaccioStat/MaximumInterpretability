@@ -4,7 +4,7 @@
 1. SCOPE AND CORE CONTRIBUTION
 -------------------------------------------------------------------------------
 This repository provides the computational routines and benchmark datasets associated 
-with the manuscript cited above. 
+with *manuscript under revision*. 
 
 The primary theoretical and methodological contribution of this work is EXCLUSIVELY 
 the Interpretability Index (I) for Exploratory Factor Analysis (EFA), implemented 
