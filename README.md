@@ -1,7 +1,4 @@
-Manuscript: An Integrated Framework for Assessing Interpretability in Exploratory Factor Analysis
-
-Authors:    Mariaelena Bottazzi Schenone, Ilaria Mozzetta, 
-            Tiziano Iannaccio, and Maurizio Vichi
+<!-- Manuscript: An Integrated Framework for Assessing Interpretability in Exploratory Factor Analysis Authors: Mariaelena Bottazzi Schenone, Ilaria Mozzetta, Tiziano Iannaccio, and Maurizio Vichi -->
 
 -------------------------------------------------------------------------------
 1. SCOPE AND CORE CONTRIBUTION
